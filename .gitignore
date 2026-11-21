@@ -1,0 +1,35 @@
+# CMake build
+/build/
+cmake-build-*/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# clangd
+.cache/
+compile_commands.json
+
+# Compiled binaries
+*.o
+*.a
+*.so
+*.so.*
+*.out
+
+# Debugging
+*.core
+core
+core.*
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Temporary files
+*~
+*.swp
+*.swo

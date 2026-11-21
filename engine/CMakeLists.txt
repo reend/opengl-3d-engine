@@ -1,4 +1,6 @@
-add_library(KnifeEngine STATIC)
+add_library(KnifeEngine STATIC
+    src/Core/Application.cpp
+)
 
 target_include_directories(KnifeEngine
     PUBLIC
@@ -8,3 +10,4 @@ target_include_directories(KnifeEngine
 target_compile_features(KnifeEngine
     PUBLIC cxx_std_20
 )
+    

@@ -1,7 +1,8 @@
-#include <iostream>
+#include <Engine/Core/Application.hpp>
 
 int main() {
-    std::cout << "Knife Engine started!" << std::endl;
+    Engine::Application app;
+    app.run();
 
     return 0;
 }
