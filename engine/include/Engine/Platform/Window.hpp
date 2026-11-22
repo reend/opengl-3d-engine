@@ -18,6 +18,8 @@ namespace Engine {
         [[nodiscard]] bool shouldClose() const;
         void requestClose();
 
+        void getFramebufferSize(int& width, int& height) const;
+
     private:
         GLFWwindow* handle_ = nullptr;
     };

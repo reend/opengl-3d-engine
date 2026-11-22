@@ -4,6 +4,7 @@ find_package(glfw3 3.3 REQUIRED)
 add_library(KnifeEngine STATIC
     src/Core/Application.cpp
     src/Platform/WIndow.cpp
+    src/Renderer/Renderer.cpp
 )
 
 target_include_directories(KnifeEngine

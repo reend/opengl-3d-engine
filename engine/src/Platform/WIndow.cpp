@@ -47,6 +47,10 @@ namespace Engine {
         glfwTerminate();
     }
 
+    void Window::getFramebufferSize(int& width, int& height) const {
+        glfwGetFramebufferSize(handle_, &width, &height);
+    }
+
     void Window::pollEvents() {
         glfwPollEvents();
     }

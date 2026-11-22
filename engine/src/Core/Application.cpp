@@ -7,6 +7,12 @@ Application::Application()
     : window_(1280, 720, "KnifeEngine")
 {
     std::cout << "Application created\n";
+
+    int width;
+    int height;
+
+    window_.getFramebufferSize(width, height);
+    renderer_.setViewport(width, height);
 }
 
 Application::~Application() {
@@ -18,6 +24,7 @@ void Application::run() {
 
     while (!window_.shouldClose()) {
         window_.pollEvents();
+        renderer_.beginFrame();
         window_.swapBuffers();
     }
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/Platform/Window.hpp>
+#include <Engine/Renderer/Renderer.hpp>
 
 namespace Engine {
     class Application {
@@ -10,5 +11,6 @@ namespace Engine {
 
     private:
         Window window_;
+        Renderer renderer_;
     };
 }
