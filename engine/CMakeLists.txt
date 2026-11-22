@@ -1,5 +1,9 @@
+
+find_package(glfw3 3.3 REQUIRED)
+
 add_library(KnifeEngine STATIC
     src/Core/Application.cpp
+    src/Platform/WIndow.cpp
 )
 
 target_include_directories(KnifeEngine
@@ -7,7 +11,12 @@ target_include_directories(KnifeEngine
         ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+target_link_libraries(KnifeEngine
+    PRIVATE glfw
+)
+
 target_compile_features(KnifeEngine
     PUBLIC cxx_std_20
 )
+
     
