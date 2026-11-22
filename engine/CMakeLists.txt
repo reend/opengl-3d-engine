@@ -12,7 +12,9 @@ target_include_directories(KnifeEngine
 )
 
 target_link_libraries(KnifeEngine
-    PRIVATE glfw
+    PRIVATE 
+        glfw
+        glad_gl_core_33
 )
 
 target_compile_features(KnifeEngine

@@ -11,5 +11,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+add_subdirectory(external/glad/cmake)
+glad_add_library(glad_gl_core_33 STATIC API gl:core=3.3)
+
 add_subdirectory(engine)
 add_subdirectory(game)

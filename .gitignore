@@ -33,3 +33,6 @@ core.*
 *~
 *.swp
 *.swo
+
+# External libs
+/external/glad/

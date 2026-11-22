@@ -1,4 +1,5 @@
 #include <Engine/Platform/Window.hpp>
+#include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <stdexcept>
 
@@ -30,6 +31,13 @@ namespace Engine {
         }
 
         glfwMakeContextCurrent(handle_);
+
+        if (!gladLoadGL(glfwGetProcAddress))
+        {
+            glfwDestroyWindow(handle_);
+            glfwTerminate();
+            throw std::runtime_error("Failed to initialize GLAD");
+        }
     }
 
     Window::~Window() {
