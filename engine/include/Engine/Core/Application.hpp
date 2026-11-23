@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine/Platform/Window.hpp>
 #include <Engine/Renderer/Renderer.hpp>
+#include <Engine/Renderer/Shader.hpp>
 
 namespace Engine {
     class Application {
@@ -12,5 +13,6 @@ namespace Engine {
     private:
         Window window_;
         Renderer renderer_;
+        Shader worldShader_;
     };
 }

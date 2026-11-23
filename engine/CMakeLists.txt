@@ -3,8 +3,10 @@ find_package(glfw3 3.3 REQUIRED)
 
 add_library(KnifeEngine STATIC
     src/Core/Application.cpp
-    src/Platform/WIndow.cpp
+    src/Core/File.cpp
+    src/Platform/Window.cpp
     src/Renderer/Renderer.cpp
+    src/Renderer/Shader.cpp
 )
 
 target_include_directories(KnifeEngine
@@ -22,4 +24,7 @@ target_compile_features(KnifeEngine
     PUBLIC cxx_std_20
 )
 
+target_compile_definitions(KnifeEngine PRIVATE
+    KNIFE_ASSETS_DIR="${PROJECT_SOURCE_DIR}/assets"
+)
     

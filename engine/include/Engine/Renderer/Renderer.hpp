@@ -6,7 +6,6 @@ namespace Engine {
     public:
         Renderer();
         void beginFrame();
-        void endFrame();
         void setViewport(int width, int height);
     };
 
