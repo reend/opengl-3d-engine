@@ -13,6 +13,12 @@ Application::Application()
 
     window_.getFramebufferSize(width, height);
     renderer_.setViewport(width, height);
+    window_.setFramebufferResizeCallback(
+        [this](int width, int height) 
+        {
+            renderer_.setViewport(width, height);
+        }
+    );
 }
 
 Application::~Application() {

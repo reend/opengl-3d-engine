@@ -2,6 +2,7 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <stdexcept>
+#include <utility>
 
 namespace Engine {
 
@@ -38,6 +39,19 @@ namespace Engine {
             glfwTerminate();
             throw std::runtime_error("Failed to initialize GLAD");
         }
+
+        glfwSetWindowUserPointer(handle_, this);
+
+        glfwSetFramebufferSizeCallback(
+            handle_,
+            [](GLFWwindow* handle, int width, int height)
+            {
+                auto* window = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+                if (window->framebufferResizeCallback_) {
+                    window->framebufferResizeCallback_(width, height);
+                }
+            } 
+        );
     }
 
     Window::~Window() {
@@ -45,6 +59,10 @@ namespace Engine {
             glfwDestroyWindow(handle_);
         }
         glfwTerminate();
+    }
+
+    void Window::setFramebufferResizeCallback(FramebufferResizeCallback callback) {
+        framebufferResizeCallback_ = std::move(callback);
     }
 
     void Window::getFramebufferSize(int& width, int& height) const {

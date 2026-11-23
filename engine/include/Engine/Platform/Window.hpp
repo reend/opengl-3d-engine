@@ -1,4 +1,5 @@
 #pragma once 
+#include <functional>
 
 struct GLFWwindow;
 
@@ -20,8 +21,12 @@ namespace Engine {
 
         void getFramebufferSize(int& width, int& height) const;
 
+        using FramebufferResizeCallback = std::function<void(int, int)>;
+        void setFramebufferResizeCallback(FramebufferResizeCallback callback);
+
     private:
         GLFWwindow* handle_ = nullptr;
+        FramebufferResizeCallback framebufferResizeCallback_ {};
     };
 
 }
