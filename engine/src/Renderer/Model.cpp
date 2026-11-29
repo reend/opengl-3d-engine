@@ -276,16 +276,23 @@ namespace Engine {
         const aiNode* node,
         const glm::mat4& parentTransform,
         const Animation& animation,
+        const Animation& other,
         float time,
+        float otherTime,
+        float blend,
         std::unordered_map<std::string, glm::mat4>& pose
     ) const {
         const std::string name = node->mName.C_Str();
 
-        const glm::mat4 localTransform = animation.sample(
-            name,
-            time,
-            toGlm(node->mTransformation)
-        );
+        const glm::mat4 localTransform =
+            animation.sampleBlended(
+                other,
+                name,
+                time,
+                otherTime,
+                blend,
+                toGlm(node->mTransformation)
+            );
 
         const glm::mat4 globalTransform =
             parentTransform * localTransform;
@@ -298,7 +305,10 @@ namespace Engine {
                 node->mChildren[i],
                 globalTransform,
                 animation,
+                other,
                 time,
+                otherTime,
+                blend,
                 pose
             );
         }
@@ -308,7 +318,10 @@ namespace Engine {
         const Shader& shader,
         const glm::mat4& transform,
         const Animation& animation,
-        float time
+        const Animation& other,
+        float time,
+        float otherTime,
+        float blend
     ) const {
         std::unordered_map<std::string, glm::mat4> pose;
 
@@ -316,7 +329,10 @@ namespace Engine {
             scene_->mRootNode,
             glm::mat4(1.0f),
             animation,
+            other,
             time,
+            otherTime,
+            blend,
             pose
         );
 

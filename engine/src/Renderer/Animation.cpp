@@ -13,6 +13,9 @@
 #include <stdexcept>
 #include <utility>
 
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/matrix_decompose.hpp>
+
 namespace Engine {
     namespace {
         template<typename Keys, typename Interpolate>
@@ -215,20 +218,42 @@ namespace Engine {
         return channels_.contains(name);
     }
 
-    glm::mat4 Animation::sample(
-        const std::string& name,
-        float time,
-        const glm::mat4& fallback
-    ) const {
-        const auto it = channels_.find(name);
+    Animation::Transform Animation::sampleTransform(
+    const std::string& name,
+    float time,
+    const glm::mat4& fallback
+) const {
+    const auto it = channels_.find(name);
 
-        if (it == channels_.end()) {
-            return fallback;
+    if (it == channels_.end()) {
+        Transform transform{};
+
+        glm::vec3 skew;
+        glm::vec4 perspective;
+
+        if (!glm::decompose(
+            fallback,
+            transform.scale,
+            transform.rotation,
+            transform.position,
+            skew,
+            perspective
+        )) {
+            throw std::runtime_error(
+                "Failed to decompose transform: " + name
+            );
         }
 
-        const Channel& channel = it->second;
+        transform.rotation =
+            glm::normalize(transform.rotation);
 
-        const auto position = sampleKeys(
+        return transform;
+    }
+
+    const Channel& channel = it->second;
+
+    return {
+        sampleKeys(
             channel.positions,
             time,
             [](const glm::vec3& a,
@@ -236,9 +261,9 @@ namespace Engine {
                float factor) {
                 return glm::mix(a, b, factor);
             }
-        );
+        ),
 
-        const auto rotation = sampleKeys(
+        sampleKeys(
             channel.rotations,
             time,
             [](const glm::quat& a,
@@ -248,9 +273,9 @@ namespace Engine {
                     glm::slerp(a, b, factor)
                 );
             }
-        );
+        ),
 
-        const auto scale = sampleKeys(
+        sampleKeys(
             channel.scales,
             time,
             [](const glm::vec3& a,
@@ -258,11 +283,75 @@ namespace Engine {
                float factor) {
                 return glm::mix(a, b, factor);
             }
-        );
+        )
+    };
+}
 
-        return
-            glm::translate(glm::mat4(1.0f), position) *
-            glm::mat4_cast(rotation) *
-            glm::scale(glm::mat4(1.0f), scale);
+glm::mat4 Animation::compose(
+    const Transform& transform
+) {
+    return
+        glm::translate(
+            glm::mat4(1.0f),
+            transform.position
+        ) *
+        glm::mat4_cast(transform.rotation) *
+        glm::scale(
+            glm::mat4(1.0f),
+            transform.scale
+        );
+}
+
+glm::mat4 Animation::sample(
+    const std::string& name,
+    float time,
+    const glm::mat4& fallback
+) const {
+    if (!hasChannel(name)) {
+        return fallback;
+    }
+
+    return compose(
+        sampleTransform(name, time, fallback)
+    );
+}
+
+    glm::mat4 Animation::sampleBlended(
+        const Animation& other,
+        const std::string& name,
+        float time,
+        float otherTime,
+        float blend,
+        const glm::mat4& fallback
+    ) const {
+        if (blend <= 0.0f) {
+            return sample(name, time, fallback);
+        }
+
+        if (blend >= 1.0f) {
+            return other.sample(name, otherTime, fallback);
+        }
+
+        if (!hasChannel(name) && !other.hasChannel(name)) {
+            return fallback;
+        }
+
+        const Transform a =
+            sampleTransform(name, time, fallback);
+
+        const Transform b =
+            other.sampleTransform(name, otherTime, fallback);
+
+        const Transform result{
+            glm::mix(a.position, b.position, blend),
+
+            glm::normalize(
+                glm::slerp(a.rotation, b.rotation, blend)
+            ),
+
+            glm::mix(a.scale, b.scale, blend)
+        };
+
+        return compose(result);
     }
 }

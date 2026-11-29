@@ -49,6 +49,9 @@ namespace Engine {
             ),
         idleAnimation_(
         KNIFE_ASSETS_DIR "/models/mushroom/animations/Idle.fbx"
+            ),
+            walkAnimation_(
+                KNIFE_ASSETS_DIR "/models/mushroom/animations/Walk.fbx"
             )
     {
         std::cout << "Application created\n";
@@ -77,6 +80,7 @@ namespace Engine {
         skinnedShader_.setInt("uTexture", 0);
 
         character_.validateAnimation(idleAnimation_);
+        character_.validateAnimation(walkAnimation_);
     }
 
     Application::~Application() {
@@ -84,14 +88,6 @@ namespace Engine {
     }
 
     void Application::update(float deltaTime) {
-        animationTime_ +=
-            deltaTime * idleAnimation_.getTicksPerSecond();
-
-        animationTime_ = std::fmod(
-            animationTime_,
-            idleAnimation_.getDuration()
-        );
-
         if (window_.isKeyPressed(Key::Escape)) {
             window_.requestClose();
         }
@@ -126,6 +122,7 @@ namespace Engine {
 
         updateCharacter(deltaTime);
         updateCamera();
+        updateAnimation(deltaTime);
     }
 
     void Application::run() {
@@ -212,7 +209,10 @@ namespace Engine {
                 skinnedShader_,
                 characterTransform,
                 idleAnimation_,
-                animationTime_
+                walkAnimation_,
+                idleTime_,
+                walkTime_,
+                animationBlend_
             );
 
             window_.swapBuffers();
@@ -309,5 +309,42 @@ namespace Engine {
 
         camera_.setPosition(target + offset);
         camera_.setTarget(target);
+    }
+
+    void Application::updateAnimation(float deltaTime) {
+        constexpr float transitionDuration = 0.2f;
+
+        idleTime_ = std::fmod(
+            idleTime_ +
+            deltaTime * idleAnimation_.getTicksPerSecond(),
+            idleAnimation_.getDuration()
+        );
+
+        if (characterMoving_ || animationBlend_ > 0.0f) {
+            walkTime_ = std::fmod(
+                walkTime_ +
+                deltaTime * walkAnimation_.getTicksPerSecond(),
+                walkAnimation_.getDuration()
+            );
+        }
+
+        const float blendStep =
+            deltaTime / transitionDuration;
+
+        if (characterMoving_) {
+            animationBlend_ = std::min(
+                animationBlend_ + blendStep,
+                1.0f
+            );
+        } else {
+            animationBlend_ = std::max(
+                animationBlend_ - blendStep,
+                0.0f
+            );
+        }
+
+        if (animationBlend_ == 0.0f) {
+            walkTime_ = 0.0f;
+        }
     }
 }

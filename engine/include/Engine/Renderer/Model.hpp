@@ -44,7 +44,10 @@ namespace Engine {
             const Shader& shader,
             const glm::mat4& transform,
             const Animation& animation,
-            float time
+            const Animation& other,
+            float time,
+            float otherTime,
+            float blend
         ) const;
 
     private:
@@ -75,7 +78,10 @@ namespace Engine {
             const aiNode* node,
             const glm::mat4& parentTransform,
             const Animation& animation,
+            const Animation& other,
             float time,
+            float otherTime,
+            float blend,
             std::unordered_map<std::string, glm::mat4>& pose
         ) const;
 

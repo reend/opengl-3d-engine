@@ -26,6 +26,15 @@ namespace Engine {
             const glm::mat4& fallback
         ) const;
 
+        [[nodiscard]] glm::mat4 sampleBlended(
+            const Animation& other,
+            const std::string& name,
+            float time,
+            float otherTime,
+            float blend,
+            const glm::mat4& fallback
+        ) const;
+
     private:
         template<typename T>
         struct Keyframe {
@@ -43,5 +52,21 @@ namespace Engine {
 
         float duration_ = 0.0f;
         float ticksPerSecond_ = 0.0f;
+
+        struct Transform {
+            glm::vec3 position;
+            glm::quat rotation;
+            glm::vec3 scale;
+        };
+
+        [[nodiscard]] Transform sampleTransform(
+            const std::string& name,
+            float time,
+            const glm::mat4& fallback
+        ) const;
+
+        [[nodiscard]] static glm::mat4 compose(
+            const Transform& transform
+        );
     };
 }

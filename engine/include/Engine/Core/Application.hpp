@@ -31,8 +31,13 @@ namespace Engine {
         Model character_;
         Texture characterTexture_;
         Animation idleAnimation_;
+        Animation walkAnimation_;
 
-        float animationTime_ = 0.0f;
+        float idleTime_ = 0.0f;
+        float walkTime_ = 0.0f;
+        float animationBlend_ = 0.0f;
+
+        void updateAnimation(float deltaTime);
 
         void update(float deltaTime);
 
