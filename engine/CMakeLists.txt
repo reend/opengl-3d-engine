@@ -1,5 +1,6 @@
 
 find_package(glfw3 3.3 REQUIRED)
+find_package(glm CONFIG REQUIRED)
 
 add_library(KnifeEngine STATIC
     src/Core/Application.cpp
@@ -7,6 +8,8 @@ add_library(KnifeEngine STATIC
     src/Platform/Window.cpp
     src/Renderer/Renderer.cpp
     src/Renderer/Shader.cpp
+    src/Renderer/Mesh.cpp
+    src/Renderer/Camera.cpp
 )
 
 target_include_directories(KnifeEngine
@@ -15,7 +18,9 @@ target_include_directories(KnifeEngine
 )
 
 target_link_libraries(KnifeEngine
-    PRIVATE 
+    PUBLIC
+        glm::glm
+    PRIVATE
         glfw
         glad_gl_core_33
 )

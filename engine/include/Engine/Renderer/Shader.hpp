@@ -1,4 +1,5 @@
 #include <string_view>
+#include <glm/mat4x4.hpp>
 
 namespace Engine {
 
@@ -14,6 +15,7 @@ namespace Engine {
         Shader& operator=(const Shader&) = delete;
 
         void bind() const;
+        void setMat4(const char* name, const glm::mat4& matrix) const;
     
     private:
         unsigned int program_ = 0;

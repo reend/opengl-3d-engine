@@ -1,8 +1,10 @@
 #include <Engine/Renderer/Shader.hpp>
+
 #include <glad/gl.h>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <glm/gtc/type_ptr.hpp>
 
 namespace {
 
@@ -106,6 +108,17 @@ namespace Engine {
 
     void Shader::bind() const {
         glUseProgram(program_);
+    }
+
+    void Shader::setMat4(const char* name, const glm::mat4& matrix) const {
+        const GLint location = glGetUniformLocation(program_, name);
+
+        glUniformMatrix4fv(
+            location,
+            1,
+            GL_FALSE,
+            glm::value_ptr(matrix)
+        );
     }
 
 }
