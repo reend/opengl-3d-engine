@@ -121,4 +121,10 @@ namespace Engine {
         );
     }
 
+    void Shader::setInt(const char* name, int value) const {
+        const GLint location = glGetUniformLocation(program_, name);
+
+        glUniform1i(location, value);
+    }
+
 }

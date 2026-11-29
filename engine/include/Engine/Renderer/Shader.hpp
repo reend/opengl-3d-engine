@@ -16,6 +16,8 @@ namespace Engine {
 
         void bind() const;
         void setMat4(const char* name, const glm::mat4& matrix) const;
+
+        void setInt(const char* name, int value) const;
     
     private:
         unsigned int program_ = 0;

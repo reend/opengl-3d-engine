@@ -10,11 +10,15 @@ add_library(KnifeEngine STATIC
     src/Renderer/Shader.cpp
     src/Renderer/Mesh.cpp
     src/Renderer/Camera.cpp
+    src/Renderer/Texture.cpp
 )
 
-target_include_directories(KnifeEngine
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
+target_include_directories(KnifeEngine PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_include_directories(KnifeEngine PRIVATE
+    ${PROJECT_SOURCE_DIR}/external/stb
 )
 
 target_link_libraries(KnifeEngine

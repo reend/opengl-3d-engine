@@ -5,6 +5,8 @@ namespace Engine {
 
     Renderer::Renderer() {
         glEnable(GL_DEPTH_TEST);
+
+        glClearColor(0.45f, 0.65f, 0.85f, 1.0f);
     }
 
     void Renderer::beginFrame() {
