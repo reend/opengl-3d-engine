@@ -8,6 +8,7 @@
 #include <cmath>
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/geometric.hpp>
 
 namespace Engine {
 
@@ -83,10 +84,6 @@ namespace Engine {
     }
 
     void Application::update(float deltaTime) {
-        if (window_.isKeyPressed(Key::Escape)) {
-            window_.requestClose();
-        }
-
         animationTime_ +=
             deltaTime * idleAnimation_.getTicksPerSecond();
 
@@ -94,6 +91,10 @@ namespace Engine {
             animationTime_,
             idleAnimation_.getDuration()
         );
+
+        if (window_.isKeyPressed(Key::Escape)) {
+            window_.requestClose();
+        }
 
         double mouseX;
         double mouseY;
@@ -106,43 +107,25 @@ namespace Engine {
             firstMouse_ = false;
         }
 
-        const float offsetX = static_cast<float>(mouseX - lastMouseX_);
-        const float offsetY = static_cast<float>(lastMouseY_ - mouseY);
+        const float offsetX =
+            static_cast<float>(mouseX - lastMouseX_);
+
+        const float offsetY =
+            static_cast<float>(lastMouseY_ - mouseY);
 
         lastMouseX_ = mouseX;
         lastMouseY_ = mouseY;
 
         constexpr float sensitivity = 0.1f;
-        constexpr float rotationSpeed = 90.0f;
-        constexpr float distance = 3.5f;
 
         cameraYaw_ -= offsetX * sensitivity;
         cameraPitch_ += offsetY * sensitivity;
 
-        if (window_.isKeyPressed(Key::A)) {
-            cameraYaw_ += rotationSpeed * deltaTime;
-        }
-
-        if (window_.isKeyPressed(Key::D)) {
-            cameraYaw_ -= rotationSpeed * deltaTime;
-        }
-
         cameraYaw_ = std::remainder(cameraYaw_, 360.0f);
         cameraPitch_ = std::clamp(cameraPitch_, -10.0f, 80.0f);
 
-        const float yaw = glm::radians(cameraYaw_);
-        const float pitch = glm::radians(cameraPitch_);
-
-        const glm::vec3 target(0.0f, 0.8f, 0.0f);
-
-        const glm::vec3 offset(
-            distance * std::cos(pitch) * std::sin(yaw),
-            distance * std::sin(pitch),
-            distance * std::cos(pitch) * std::cos(yaw)
-        );
-
-        camera_.setPosition(target + offset);
-        camera_.setTarget(target);
+        updateCharacter(deltaTime);
+        updateCamera();
     }
 
     void Application::run() {
@@ -196,7 +179,17 @@ namespace Engine {
             floorTexture_.bind(0);
             floorMesh_.draw();
 
-            const glm::mat4 characterTransform = glm::scale(
+            const glm::mat4 characterTransform =
+            glm::translate(
+                glm::mat4(1.0f),
+                characterPosition_
+            ) *
+            glm::rotate(
+                glm::mat4(1.0f),
+                glm::radians(characterYaw_),
+                glm::vec3(0.0f, 1.0f, 0.0f)
+            ) *
+            glm::scale(
                 glm::mat4(1.0f),
                 glm::vec3(0.01f)
             );
@@ -226,4 +219,95 @@ namespace Engine {
         }
     }
 
+    void Application::updateCharacter(float deltaTime) {
+        constexpr float moveSpeed = 2.0f;
+        constexpr float turnSpeed = 720.0f;
+
+        const float yaw = glm::radians(cameraYaw_);
+
+        const glm::vec3 forward(
+            -std::sin(yaw),
+            0.0f,
+            -std::cos(yaw)
+        );
+
+        const glm::vec3 right(
+            std::cos(yaw),
+            0.0f,
+            -std::sin(yaw)
+        );
+
+        glm::vec3 direction(0.0f);
+
+        if (window_.isKeyPressed(Key::W)) {
+            direction += forward;
+        }
+
+        if (window_.isKeyPressed(Key::S)) {
+            direction -= forward;
+        }
+
+        if (window_.isKeyPressed(Key::D)) {
+            direction += right;
+        }
+
+        if (window_.isKeyPressed(Key::A)) {
+            direction -= right;
+        }
+
+        characterMoving_ =
+            glm::dot(direction, direction) > 0.0f;
+
+        if (!characterMoving_) {
+            return;
+        }
+
+        direction = glm::normalize(direction);
+
+        characterPosition_ +=
+            direction * moveSpeed * deltaTime;
+
+        const float targetYaw = glm::degrees(
+            std::atan2(direction.x, direction.z)
+        );
+
+        const float difference = std::remainder(
+            targetYaw - characterYaw_,
+            360.0f
+        );
+
+        const float maxTurn = turnSpeed * deltaTime;
+
+        characterYaw_ += std::clamp(
+            difference,
+            -maxTurn,
+            maxTurn
+        );
+
+        characterYaw_ = std::remainder(
+            characterYaw_,
+            360.0f
+        );
+    }
+
+    void Application::updateCamera() {
+        constexpr float distance = 3.5f;
+        constexpr float targetHeight = 0.8f;
+
+        const float yaw = glm::radians(cameraYaw_);
+        const float pitch = glm::radians(cameraPitch_);
+
+        const glm::vec3 target =
+            characterPosition_ +
+            glm::vec3(0.0f, targetHeight, 0.0f);
+
+        const glm::vec3 offset(
+            distance * std::cos(pitch) * std::sin(yaw),
+            distance * std::sin(pitch),
+            distance * std::cos(pitch) * std::cos(yaw)
+        );
+
+        camera_.setPosition(target + offset);
+        camera_.setTarget(target);
+    }
 }

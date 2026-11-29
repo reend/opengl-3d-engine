@@ -43,6 +43,14 @@ namespace Engine {
         double lastMouseY_ = 0.0;
 
         bool firstMouse_ = true;
+
+        glm::vec3 characterPosition_{0.0f};
+        float characterYaw_ = 0.0f;
+        bool characterMoving_ = false;
+
+        void updateCharacter(float deltaTime);
+
+        void updateCamera();
     };
 
 }
