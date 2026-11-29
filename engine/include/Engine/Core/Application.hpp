@@ -6,6 +6,7 @@
 #include <Engine/Renderer/Camera.hpp>
 #include <Engine/Renderer/Mesh.hpp>
 #include <Engine/Renderer/Texture.hpp>
+#include <Engine/Renderer/Model.hpp>
 
 namespace Engine {
 
@@ -24,6 +25,9 @@ namespace Engine {
         Camera camera_;
         Mesh floorMesh_;
         Texture floorTexture_;
+
+        Model character_;
+        Texture characterTexture_;
 
         void update(float deltaTime);
 

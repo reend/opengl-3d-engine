@@ -1,6 +1,7 @@
 
 find_package(glfw3 3.3 REQUIRED)
 find_package(glm CONFIG REQUIRED)
+find_package(assimp CONFIG REQUIRED)
 
 add_library(KnifeEngine STATIC
     src/Core/Application.cpp
@@ -11,6 +12,7 @@ add_library(KnifeEngine STATIC
     src/Renderer/Mesh.cpp
     src/Renderer/Camera.cpp
     src/Renderer/Texture.cpp
+    src/Renderer/Model.cpp
 )
 
 target_include_directories(KnifeEngine PUBLIC
@@ -27,6 +29,7 @@ target_link_libraries(KnifeEngine
     PRIVATE
         glfw
         glad_gl_core_33
+        assimp::assimp
 )
 
 target_compile_features(KnifeEngine

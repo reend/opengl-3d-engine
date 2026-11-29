@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <glm/trigonometric.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 namespace Engine {
 
@@ -34,7 +35,13 @@ namespace Engine {
           ),
           camera_(60.0f, 0.1f, 200.0f),
           floorMesh_(floorVertices, floorIndices),
-          floorTexture_(KNIFE_ASSETS_DIR "/textures/floor.png")
+          floorTexture_(KNIFE_ASSETS_DIR "/textures/floor.png"),
+          character_(
+        KNIFE_ASSETS_DIR "/models/mushroom/SKM_Mushroom.fbx"
+            ),
+            characterTexture_(
+                KNIFE_ASSETS_DIR "/models/mushroom/textures/BaseColor.tga"
+            )
     {
         std::cout << "Application created\n";
 
@@ -87,7 +94,7 @@ namespace Engine {
 
         constexpr float sensitivity = 0.1f;
         constexpr float rotationSpeed = 90.0f;
-        constexpr float distance = 6.0f;
+        constexpr float distance = 3.5f;
 
         cameraYaw_ -= offsetX * sensitivity;
         cameraPitch_ += offsetY * sensitivity;
@@ -106,7 +113,7 @@ namespace Engine {
         const float yaw = glm::radians(cameraYaw_);
         const float pitch = glm::radians(cameraPitch_);
 
-        const glm::vec3 target(0.0f, 2.0f, 0.0f);
+        const glm::vec3 target(0.0f, 0.8f, 0.0f);
 
         const glm::vec3 offset(
             distance * std::cos(pitch) * std::sin(yaw),
@@ -168,6 +175,18 @@ namespace Engine {
 
             floorTexture_.bind(0);
             floorMesh_.draw();
+
+            const glm::mat4 characterTransform = glm::scale(
+                glm::mat4(1.0f),
+                glm::vec3(0.01f)
+            );
+
+            characterTexture_.bind(0);
+
+            character_.draw(
+                worldShader_,
+                characterTransform
+            );
 
             window_.swapBuffers();
         }

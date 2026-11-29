@@ -36,3 +36,5 @@ core.*
 
 # External libs
 /external/glad/
+
+assets/*
