@@ -61,6 +61,35 @@ namespace Engine {
         glfwTerminate();
     }
 
+    bool Window::isKeyPressed(Key key) const {
+        int code;
+
+        switch (key) {
+            case Key::W: code = GLFW_KEY_W; break;
+            case Key::A: code = GLFW_KEY_A; break;
+            case Key::S: code = GLFW_KEY_S; break;
+            case Key::D: code = GLFW_KEY_D; break;
+            case Key::Space: code = GLFW_KEY_SPACE; break;
+            case Key::LeftShift: code = GLFW_KEY_LEFT_SHIFT; break;
+            case Key::Escape: code = GLFW_KEY_ESCAPE; break;
+            default: return false;
+        }
+
+        return glfwGetKey(handle_, code) == GLFW_PRESS;
+    }
+
+    void Window::getCursorPosition(double& x, double& y) const {
+        glfwGetCursorPos(handle_, &x, &y);
+    }
+
+    void Window::setCursorCaptured(bool captured) {
+        glfwSetInputMode(
+            handle_,
+            GLFW_CURSOR,
+            captured ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL
+        );
+    }
+
     void Window::setFramebufferResizeCallback(FramebufferResizeCallback callback) {
         framebufferResizeCallback_ = std::move(callback);
     }

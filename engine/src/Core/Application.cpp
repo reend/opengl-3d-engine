@@ -3,6 +3,10 @@
 
 #include <array>
 #include <iostream>
+#include <chrono>
+#include <algorithm>
+#include <cmath>
+#include <glm/trigonometric.hpp>
 
 namespace Engine {
 
@@ -51,17 +55,89 @@ namespace Engine {
 
         worldShader_.bind();
         worldShader_.setInt("uTexture", 0);
+
+        window_.setCursorCaptured(true);
     }
 
     Application::~Application() {
         std::cout << "Application destroyed\n";
     }
 
+    void Application::update(float deltaTime) {
+        if (window_.isKeyPressed(Key::Escape)) {
+            window_.requestClose();
+        }
+
+        double mouseX;
+        double mouseY;
+
+        window_.getCursorPosition(mouseX, mouseY);
+
+        if (firstMouse_) {
+            lastMouseX_ = mouseX;
+            lastMouseY_ = mouseY;
+            firstMouse_ = false;
+        }
+
+        const float offsetX = static_cast<float>(mouseX - lastMouseX_);
+        const float offsetY = static_cast<float>(lastMouseY_ - mouseY);
+
+        lastMouseX_ = mouseX;
+        lastMouseY_ = mouseY;
+
+        constexpr float sensitivity = 0.1f;
+        constexpr float rotationSpeed = 90.0f;
+        constexpr float distance = 6.0f;
+
+        cameraYaw_ -= offsetX * sensitivity;
+        cameraPitch_ += offsetY * sensitivity;
+
+        if (window_.isKeyPressed(Key::A)) {
+            cameraYaw_ += rotationSpeed * deltaTime;
+        }
+
+        if (window_.isKeyPressed(Key::D)) {
+            cameraYaw_ -= rotationSpeed * deltaTime;
+        }
+
+        cameraYaw_ = std::remainder(cameraYaw_, 360.0f);
+        cameraPitch_ = std::clamp(cameraPitch_, -10.0f, 80.0f);
+
+        const float yaw = glm::radians(cameraYaw_);
+        const float pitch = glm::radians(cameraPitch_);
+
+        const glm::vec3 target(0.0f, 2.0f, 0.0f);
+
+        const glm::vec3 offset(
+            distance * std::cos(pitch) * std::sin(yaw),
+            distance * std::sin(pitch),
+            distance * std::cos(pitch) * std::cos(yaw)
+        );
+
+        camera_.setPosition(target + offset);
+        camera_.setTarget(target);
+    }
+
     void Application::run() {
         std::cout << "Application running\n";
 
+        using Clock = std::chrono::steady_clock;
+
+        auto lastTime = Clock::now();
+
         while (!window_.shouldClose()) {
             window_.pollEvents();
+
+            const auto currentTime = Clock::now();
+
+            const float deltaTime = std::min(
+                std::chrono::duration<float>(
+                    currentTime - lastTime
+                ).count(),
+                0.1f
+            );
+
+            lastTime = currentTime;
 
             int width;
             int height;
@@ -69,8 +145,11 @@ namespace Engine {
             window_.getFramebufferSize(width, height);
 
             if (width <= 0 || height <= 0) {
+                firstMouse_ = true;
                 continue;
             }
+
+            update(deltaTime);
 
             const float aspectRatio =
                 static_cast<float>(width) /
@@ -80,16 +159,8 @@ namespace Engine {
 
             worldShader_.bind();
 
-            worldShader_.setMat4(
-                "uModel",
-                glm::mat4(1.0f)
-            );
-
-            worldShader_.setMat4(
-                "uView",
-                camera_.getViewMatrix()
-            );
-
+            worldShader_.setMat4("uModel", glm::mat4(1.0f));
+            worldShader_.setMat4("uView", camera_.getViewMatrix());
             worldShader_.setMat4(
                 "uProjection",
                 camera_.getProjectionMatrix(aspectRatio)

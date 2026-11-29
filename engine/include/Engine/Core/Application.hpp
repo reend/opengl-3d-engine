@@ -24,6 +24,16 @@ namespace Engine {
         Camera camera_;
         Mesh floorMesh_;
         Texture floorTexture_;
+
+        void update(float deltaTime);
+
+        float cameraYaw_ = 0.0f;
+        float cameraPitch_ = 15.0f;
+
+        double lastMouseX_ = 0.0;
+        double lastMouseY_ = 0.0;
+
+        bool firstMouse_ = true;
     };
 
 }
