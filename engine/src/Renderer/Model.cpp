@@ -8,6 +8,9 @@
 
 #include <stdexcept>
 #include <string_view>
+#include <cmath>
+#include <iostream>
+#include <utility>
 
 namespace Engine {
     namespace {
@@ -120,9 +123,14 @@ namespace Engine {
                     }
                 }
 
+                std::vector<BoneInfo> bones;
+
+                processBones(mesh, vertices, bones);
+
                 meshes_.push_back({
                     std::make_unique<Mesh>(vertices, indices),
-                    transform
+                    transform,
+                    std::move(bones)
                 });
             }
         }
@@ -148,5 +156,90 @@ namespace Engine {
 
             entry.mesh->draw();
         }
+    }
+
+    void Model::processBones(
+        const aiMesh* mesh,
+        std::vector<Vertex>& vertices,
+        std::vector<BoneInfo>& bones
+    ) {
+        if (mesh->mNumBones > MaxBones) {
+            throw std::runtime_error(
+                "Mesh exceeds maximum bone count"
+            );
+        }
+
+        bones.reserve(mesh->mNumBones);
+
+        for (unsigned int i = 0; i < mesh->mNumBones; ++i) {
+            const aiBone* bone = mesh->mBones[i];
+
+            bones.push_back({
+                bone->mName.C_Str(),
+                toGlm(bone->mOffsetMatrix)
+            });
+
+            const auto boneId = static_cast<std::int32_t>(i);
+
+            for (unsigned int j = 0; j < bone->mNumWeights; ++j) {
+                const aiVertexWeight& weight = bone->mWeights[j];
+
+                if (weight.mVertexId >= vertices.size()) {
+                    throw std::runtime_error(
+                        "Bone vertex index out of bounds"
+                    );
+                }
+
+                if (!std::isfinite(weight.mWeight) ||
+                    weight.mWeight < 0.0f) {
+                    throw std::runtime_error(
+                        "Invalid bone weight"
+                    );
+                }
+
+                if (weight.mWeight == 0.0f) {
+                    continue;
+                }
+
+                Vertex& vertex = vertices[weight.mVertexId];
+
+                bool assigned = false;
+
+                for (std::size_t k = 0; k < 4; ++k) {
+                    if (vertex.boneWeights[k] == 0.0f) {
+                        vertex.boneIds[k] = boneId;
+                        vertex.boneWeights[k] = weight.mWeight;
+
+                        assigned = true;
+                        break;
+                    }
+                }
+
+                if (!assigned) {
+                    throw std::runtime_error(
+                        "Vertex exceeds maximum bone influences"
+                    );
+                }
+            }
+        }
+
+        for (auto& vertex : vertices) {
+            float totalWeight = 0.0f;
+
+            for (float weight : vertex.boneWeights) {
+                totalWeight += weight;
+            }
+
+            if (totalWeight > 0.0f) {
+                for (float& weight : vertex.boneWeights) {
+                    weight /= totalWeight;
+                }
+            }
+        }
+
+        std::cout << "Mesh: " << mesh->mName.C_Str()
+                << ", vertices: " << vertices.size()
+                << ", bones: " << bones.size()
+                << '\n';
     }
 }

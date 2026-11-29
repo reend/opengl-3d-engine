@@ -76,6 +76,27 @@ namespace Engine {
         );
         glEnableVertexAttribArray(1);
 
+        glVertexAttribIPointer(
+            2,
+            4,
+            GL_INT,
+            sizeof(Vertex),
+            reinterpret_cast<const void*>(offsetof(Vertex, boneIds))
+        );
+
+        glEnableVertexAttribArray(2);
+
+        glVertexAttribPointer(
+            3,
+            4,
+            GL_FLOAT,
+            GL_FALSE,
+            sizeof(Vertex),
+            reinterpret_cast<const void*>(offsetof(Vertex, boneWeights))
+        );
+
+        glEnableVertexAttribArray(3);
+
         glBindVertexArray(0);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }

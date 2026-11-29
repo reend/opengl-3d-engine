@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <span>
+#include <array>
 
 namespace Engine {
 
@@ -12,6 +13,9 @@ namespace Engine {
 
         float u;
         float v;
+
+        std::array<std::int32_t, 4> boneIds{};
+        std::array<float, 4> boneWeights{};
     };
 
     class Mesh {

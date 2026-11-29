@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 namespace Assimp {
     class Importer;
@@ -14,6 +15,7 @@ namespace Assimp {
 
 struct aiScene;
 struct aiNode;
+struct aiMesh;
 
 namespace Engine {
     class Shader;
@@ -31,16 +33,30 @@ namespace Engine {
             const glm::mat4& transform
         ) const;
 
+        static constexpr std::size_t MaxBones = 60;
+
     private:
+        struct BoneInfo {
+            std::string name;
+            glm::mat4 offset;
+        };
+
         struct MeshEntry {
             std::unique_ptr<Mesh> mesh;
             glm::mat4 transform;
+            std::vector<BoneInfo> bones;
         };
 
         void processNode(
             const aiNode* node,
             const glm::mat4& parentTransform,
             bool selected
+        );
+
+        void processBones(
+            const aiMesh* mesh,
+            std::vector<Vertex>& vertices,
+            std::vector<BoneInfo>& bones
         );
 
         std::unique_ptr<Assimp::Importer> importer_;
