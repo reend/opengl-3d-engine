@@ -1,5 +1,6 @@
 #include <Engine/Renderer/Model.hpp>
 #include <Engine/Renderer/Shader.hpp>
+#include <Engine/Renderer/Animation.hpp>
 
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
@@ -241,5 +242,31 @@ namespace Engine {
                 << ", vertices: " << vertices.size()
                 << ", bones: " << bones.size()
                 << '\n';
+    }
+
+    void Model::validateAnimation(
+        const Animation& animation
+    ) const {
+        for (const auto& entry : meshes_) {
+            std::size_t matched = 0;
+
+            for (const auto& bone : entry.bones) {
+                if (!scene_->mRootNode->FindNode(
+                        aiString(bone.name))) {
+                    throw std::runtime_error(
+                        "Missing skeleton node: " + bone.name
+                    );
+                }
+
+                if (animation.hasChannel(bone.name)) {
+                    ++matched;
+                }
+            }
+
+            std::cout << "Matched bone channels: "
+                    << matched << " / "
+                    << entry.bones.size()
+                    << '\n';
+        }
     }
 }

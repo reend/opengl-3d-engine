@@ -32,15 +32,18 @@ namespace Engine {
           worldShader_(
               readTextFile(KNIFE_ASSETS_DIR "/shaders/world.vert"),
               readTextFile(KNIFE_ASSETS_DIR "/shaders/world.frag")
-          ),
+            ),
           camera_(60.0f, 0.1f, 200.0f),
           floorMesh_(floorVertices, floorIndices),
           floorTexture_(KNIFE_ASSETS_DIR "/textures/floor.png"),
           character_(
         KNIFE_ASSETS_DIR "/models/mushroom/SKM_Mushroom.fbx"
             ),
-            characterTexture_(
+          characterTexture_(
                 KNIFE_ASSETS_DIR "/models/mushroom/textures/BaseColor.tga"
+            ),
+        idleAnimation_(
+        KNIFE_ASSETS_DIR "/models/mushroom/animations/Idle.fbx"
             )
     {
         std::cout << "Application created\n";
@@ -64,6 +67,8 @@ namespace Engine {
         worldShader_.setInt("uTexture", 0);
 
         window_.setCursorCaptured(true);
+
+        character_.validateAnimation(idleAnimation_);
     }
 
     Application::~Application() {

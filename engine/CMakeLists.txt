@@ -13,6 +13,7 @@ add_library(KnifeEngine STATIC
     src/Renderer/Camera.cpp
     src/Renderer/Texture.cpp
     src/Renderer/Model.cpp
+    src/Renderer/Animation.cpp
 )
 
 target_include_directories(KnifeEngine PUBLIC

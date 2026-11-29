@@ -19,6 +19,7 @@ struct aiMesh;
 
 namespace Engine {
     class Shader;
+    class Animation;
 
     class Model {
     public:
@@ -34,6 +35,10 @@ namespace Engine {
         ) const;
 
         static constexpr std::size_t MaxBones = 60;
+
+        void validateAnimation(
+            const Animation& animation
+        ) const;
 
     private:
         struct BoneInfo {

@@ -7,6 +7,7 @@
 #include <Engine/Renderer/Mesh.hpp>
 #include <Engine/Renderer/Texture.hpp>
 #include <Engine/Renderer/Model.hpp>
+#include <Engine/Renderer/Animation.hpp>
 
 namespace Engine {
 
@@ -28,6 +29,7 @@ namespace Engine {
 
         Model character_;
         Texture characterTexture_;
+        Animation idleAnimation_;
 
         void update(float deltaTime);
 
