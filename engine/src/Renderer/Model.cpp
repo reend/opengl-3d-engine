@@ -12,6 +12,8 @@
 #include <cmath>
 #include <iostream>
 #include <utility>
+#include <glm/gtc/matrix_inverse.hpp>
+#include <array>
 
 namespace Engine {
     namespace {
@@ -267,6 +269,94 @@ namespace Engine {
                     << matched << " / "
                     << entry.bones.size()
                     << '\n';
+        }
+    }
+
+    void Model::calculatePose(
+        const aiNode* node,
+        const glm::mat4& parentTransform,
+        const Animation& animation,
+        float time,
+        std::unordered_map<std::string, glm::mat4>& pose
+    ) const {
+        const std::string name = node->mName.C_Str();
+
+        const glm::mat4 localTransform = animation.sample(
+            name,
+            time,
+            toGlm(node->mTransformation)
+        );
+
+        const glm::mat4 globalTransform =
+            parentTransform * localTransform;
+
+        pose.insert_or_assign(name, globalTransform);
+
+        for (unsigned int i = 0;
+            i < node->mNumChildren; ++i) {
+            calculatePose(
+                node->mChildren[i],
+                globalTransform,
+                animation,
+                time,
+                pose
+            );
+        }
+    }
+
+    void Model::drawAnimated(
+        const Shader& shader,
+        const glm::mat4& transform,
+        const Animation& animation,
+        float time
+    ) const {
+        std::unordered_map<std::string, glm::mat4> pose;
+
+        calculatePose(
+            scene_->mRootNode,
+            glm::mat4(1.0f),
+            animation,
+            time,
+            pose
+        );
+
+        for (const auto& entry : meshes_) {
+            std::array<glm::mat4, MaxBones> boneMatrices;
+
+            boneMatrices.fill(glm::mat4(1.0f));
+
+            const glm::mat4 inverseMeshTransform =
+                glm::inverse(entry.transform);
+
+            for (std::size_t i = 0;
+                i < entry.bones.size(); ++i) {
+                const auto& bone = entry.bones[i];
+
+                const auto it = pose.find(bone.name);
+
+                if (it == pose.end()) {
+                    throw std::runtime_error(
+                        "Missing bone transform: " + bone.name
+                    );
+                }
+
+                boneMatrices[i] =
+                    inverseMeshTransform *
+                    it->second *
+                    bone.offset;
+            }
+
+            shader.setMat4(
+                "uModel",
+                transform * entry.transform
+            );
+
+            shader.setMat4Array(
+                "uBones[0]",
+                boneMatrices
+            );
+
+            entry.mesh->draw();
         }
     }
 }

@@ -40,6 +40,13 @@ namespace Engine {
             const Animation& animation
         ) const;
 
+        void drawAnimated(
+            const Shader& shader,
+            const glm::mat4& transform,
+            const Animation& animation,
+            float time
+        ) const;
+
     private:
         struct BoneInfo {
             std::string name;
@@ -63,6 +70,14 @@ namespace Engine {
             std::vector<Vertex>& vertices,
             std::vector<BoneInfo>& bones
         );
+
+        void calculatePose(
+            const aiNode* node,
+            const glm::mat4& parentTransform,
+            const Animation& animation,
+            float time,
+            std::unordered_map<std::string, glm::mat4>& pose
+        ) const;
 
         std::unique_ptr<Assimp::Importer> importer_;
         const aiScene* scene_ = nullptr;

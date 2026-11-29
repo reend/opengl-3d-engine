@@ -127,4 +127,23 @@ namespace Engine {
         glUniform1i(location, value);
     }
 
+    void Shader::setMat4Array(
+    const char* name,
+    std::span<const glm::mat4> matrices
+    ) const {
+        if (matrices.empty()) {
+            return;
+        }
+
+        const GLint location =
+            glGetUniformLocation(program_, name);
+
+        glUniformMatrix4fv(
+            location,
+            static_cast<GLsizei>(matrices.size()),
+            GL_FALSE,
+            glm::value_ptr(matrices.front())
+        );
+    }
+
 }

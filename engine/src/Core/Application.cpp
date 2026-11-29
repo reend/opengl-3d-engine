@@ -33,6 +33,10 @@ namespace Engine {
               readTextFile(KNIFE_ASSETS_DIR "/shaders/world.vert"),
               readTextFile(KNIFE_ASSETS_DIR "/shaders/world.frag")
             ),
+            skinnedShader_(
+    readTextFile(KNIFE_ASSETS_DIR "/shaders/skinned.vert"),
+                readTextFile(KNIFE_ASSETS_DIR "/shaders/world.frag")
+            ),
           camera_(60.0f, 0.1f, 200.0f),
           floorMesh_(floorVertices, floorIndices),
           floorTexture_(KNIFE_ASSETS_DIR "/textures/floor.png"),
@@ -68,6 +72,9 @@ namespace Engine {
 
         window_.setCursorCaptured(true);
 
+        skinnedShader_.bind();
+        skinnedShader_.setInt("uTexture", 0);
+
         character_.validateAnimation(idleAnimation_);
     }
 
@@ -79,6 +86,14 @@ namespace Engine {
         if (window_.isKeyPressed(Key::Escape)) {
             window_.requestClose();
         }
+
+        animationTime_ +=
+            deltaTime * idleAnimation_.getTicksPerSecond();
+
+        animationTime_ = std::fmod(
+            animationTime_,
+            idleAnimation_.getDuration()
+        );
 
         double mouseX;
         double mouseY;
@@ -186,11 +201,25 @@ namespace Engine {
                 glm::vec3(0.01f)
             );
 
+            skinnedShader_.bind();
+
+            skinnedShader_.setMat4(
+                "uView",
+                camera_.getViewMatrix()
+            );
+
+            skinnedShader_.setMat4(
+                "uProjection",
+                camera_.getProjectionMatrix(aspectRatio)
+            );
+
             characterTexture_.bind(0);
 
-            character_.draw(
-                worldShader_,
-                characterTransform
+            character_.drawAnimated(
+                skinnedShader_,
+                characterTransform,
+                idleAnimation_,
+                animationTime_
             );
 
             window_.swapBuffers();

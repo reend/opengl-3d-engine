@@ -22,6 +22,7 @@ namespace Engine {
         Window window_;
         Renderer renderer_;
         Shader worldShader_;
+        Shader skinnedShader_;
 
         Camera camera_;
         Mesh floorMesh_;
@@ -30,6 +31,8 @@ namespace Engine {
         Model character_;
         Texture characterTexture_;
         Animation idleAnimation_;
+
+        float animationTime_ = 0.0f;
 
         void update(float deltaTime);
 
